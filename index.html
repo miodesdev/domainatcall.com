@@ -201,7 +201,7 @@
 <p class="adv" data-t="leadAdv"></p>
 <p class="free" data-t="leadFree"></p>
 </div>
-<a class="donate" href="https://stripe.com/@dkai" target="_blank" rel="noopener" data-t="donate"></a>
+<a class="donate" href="https://buy.stripe.com/eVq28qayg60gcEh89dawo01?locale=en" target="_blank" rel="noopener" data-t="donate"></a>
 </div>
 <div id="tool" data-theme="white">
 <div class="bar">
@@ -269,7 +269,7 @@
 <progress id="bar" class="hide" value="0" max="1" aria-label="Progress"></progress>
 <div class="note" id="stats" style="margin:4px 0 8px"></div>
 <div class="tbl" id="tbl"></div>
-<p class="note coffee hide" id="coffee"><span data-t="coffeeA"></span><a class="donate" href="https://stripe.com/@dkai" target="_blank" rel="noopener" data-t="coffeeB"></a></p>
+<p class="note coffee hide" id="coffee"><span data-t="coffeeA"></span><a class="donate" href="https://buy.stripe.com/eVq28qayg60gcEh89dawo01?locale=en" target="_blank" rel="noopener" data-t="coffeeB"></a></p>
 <p class="note foot" id="foot"></p>
 <p class="note" id="priv"></p>
 <div id="rmenu" role="menu" aria-label="Actions"></div>
@@ -566,6 +566,7 @@ function ui(){
  $("#tool").dataset.theme=S.theme;
  const ts=$("#themeSeg");ts.innerHTML="";for(const k of["white","teal","blue","yellow","pink","green"]){const b=document.createElement("button");b.className="chip"+(S.theme===k?" on":"");b.textContent=t("th_"+k);b.dataset.th=k;b.onclick=()=>set("theme",k);ts.appendChild(b)}
  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+ document.querySelectorAll("a.donate").forEach(e=>e.href="https://buy.stripe.com/eVq28qayg60gcEh89dawo01?locale="+S.lang);
  const busy=run.running;
  seg($("#lvl"),[["simple",t("simple")],["advanced",t("adv")]],S.lvl,v=>set("lvl",v));
  $("#setBtn").setAttribute("aria-label",t("set"));$("#bar").setAttribute("aria-label",t("prog"));
