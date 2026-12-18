@@ -1,0 +1,132 @@
+/* ===== PlayDeck – Preferans (Mitte, Prikup, Reizleiter, Sprechblasen & Lobby-Kachel) ===== */
+
+/* Prikup rechts neben dem Reizfeld (#talon-container ist über CenterDeck/fit.js ausgeblendet) */
+#table-view[data-game="preferans"] .bita-container { width: auto; display: flex; justify-content: center; }
+.pref-talon { position: relative; width: calc(var(--card-w) * 1.6); height: calc(var(--card-h) + 18px); flex: none; pointer-events: none; }
+.pref-talon .pref-talon-card { position: absolute; top: 0; margin: 0; transform-origin: 50% 90%; }
+.pref-talon .pt-0 { left: 0; transform: rotate(-5deg); }
+.pref-talon .pt-1 { left: calc(var(--card-w) * .55); transform: rotate(4deg); }
+.pref-talon-label { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: var(--fs-caption); font-weight: 700; letter-spacing: .04em; color: #e9ddb8; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+
+/* Gegner: große Rückseiten wie bei Bura, bei 10 Karten stärker überlappt */
+.pref-backs .opp-card-big { margin-left: calc(var(--card-w) * var(--opp-big, .8) * -.775); }
+.pref-backs .opp-card-big:first-child { margin-left: 0; }
+@media (max-width: 700px) {
+  .pref-talon { width: calc(var(--card-w) * 1.4); }
+  .pref-talon .pt-1 { left: calc(var(--card-w) * .45); }
+}
+
+/* Eigene Karten so groß wie beim Durak: js/fit.js misst die Durak-Größe und legt sie als --hand-w fest; der Rest des Tisches kann kleiner sein.
+   --card-h ist auf #table-view fest aufgelöst und folgt dem --card-w hier nicht: mit dem Seitenverhältnis des Decks (--card-ratio) neu berechnen. */
+#table-view[data-game="preferans"] .my-hand-container,
+#table-view[data-game="preferans"] .my-hand-cards { --card-w: var(--hand-w); --card-h: calc(var(--card-w) * var(--card-ratio, 1.5)); }
+
+/* Sprechblase der Gegner: letzte Ansage beim Reizen, später Spiel bzw. Whist/Pass – neben dem Namen */
+.speech-bubble.pref-bubble { top: 0; left: calc(100% + 8px); min-width: 30px; justify-content: center; padding: 3px 9px; font-size: var(--fs-sub); animation: none; }
+.speech-bubble.pref-bubble.pop { animation: popBubble .25s cubic-bezier(.175,.885,.32,1.275); }
+.pref-bubble .red { color: #b3202a; } .pref-bubble .black { color: #1c1c1c; }
+.pref-bubble small { font-size: var(--fs-caption); margin-left: 1px; }
+@media (max-height: 500px) { .speech-bubble.pref-bubble { font-size: var(--fs-caption); padding: 2px 7px; } }
+.pref-auto { white-space: nowrap; }
+#table-view[data-game="preferans"] .bout-arena { flex: 0 1 520px; max-width: 520px; min-width: 0; }
+.pref-arena { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 5px; width: 100%; max-width: 520px; }
+.pref-fit-mid { min-height: calc(var(--card-h) + 104px); }
+.pref-bid-info, .pref-bid-wait { text-align: center; font-size: var(--fs-caption); color: #f6ecd2; }
+.pref-bid-wait { opacity: .9; font-size: var(--fs-caption); }
+.pref-bids { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; align-self: center; width: min(100%, 340px); }
+.pref-bid { padding: 3px 0; min-height: 26px; font-size: var(--fs-sub); font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid rgba(227, 198, 124, .7); background: rgba(247, 239, 220, .95); color: #2b1c12; }
+.pref-bid .red { color: #b3202a; } .pref-bid .black { color: #1c1c1c; }
+.pref-bid small { font-size: var(--fs-caption); margin-left: 1px; }
+.pref-bid.misere { grid-column: 1 / -1; font-size: var(--fs-footnote); letter-spacing: .04em; }
+.pref-bid:hover:not(:disabled) { background: #fff6d8; box-shadow: 0 0 0 2px var(--brass-l); }
+.pref-bid:disabled { opacity: .35; cursor: not-allowed; }
+.pref-bid.current { outline: 2px solid var(--brass-l); }
+.pref-bid.picked { background: var(--brass-l); box-shadow: 0 0 0 2px #fff; }
+.pref-extra { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; }
+/* Zugzeit-Ring: immer am Sitz-Anker der Person am Zug (Gegner: rechts neben dem Namensschild, eigener Platz: über dem Stichfeld); Position setzt preferans.js */
+.my-hand-container, .my-pile-slot { position: relative; }
+.pref-extra-fallback { display: none; }
+.pref-lead { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 4px; --fw: calc(var(--card-w) * .7); font-size: .8rem; opacity: .95; }
+.pref-lead .durak-card { --card-w: var(--fw); --card-h: calc(var(--fw) * var(--card-ratio, 1.5)); }
+@media (max-width: 700px), (max-height: 500px) { .pref-extra-fallback { display: flex; } }
+/* Offene Hand direkt am Sitz: aufgedeckte Karten, etwas kleiner als die Rückseiten, damit die Ecken lesbar bleiben */
+.pref-faces { --fw: calc(var(--card-w) * var(--opp-big, .8) * .78); }
+/* Desktop/Tablet: Stichkarten und offene Gegnerhände wachsen mit der Handgröße (--hand-w, Durak-Größe) statt mit der kleinen Tischgröße,
+   die vom Reizfeld bestimmt wird. Offene Hand: so groß, wie die Breite --pf-w bei --n Karten zulässt (Überlappung .55). */
+@media (min-width: 701px) and (min-height: 501px) {
+  .pref-trick .bura-play-cards .durak-card { --card-w: calc(var(--hand-w) * .9); --card-h: calc(var(--card-w) * var(--card-ratio, 1.5)); }
+  .pref-lead { --fw: calc(var(--hand-w) * .9); }
+  .pref-talon { --card-w: calc(var(--hand-w) * .85); --card-h: calc(var(--card-w) * var(--card-ratio, 1.5)); }
+  .pref-faces { --pf-w: min(240px, 24vw); --fw: min(calc(var(--hand-w) * .62), calc(var(--pf-w) / (1 + (var(--n, 10) - 1) * .45))); }
+  .pref-faces > .durak-card + .durak-card { margin-left: calc(var(--fw) * -.55); }
+  .felt-table .player-station[data-pos="north"] .pref-faces { --pf-w: min(340px, 34vw); }
+  .felt-table .player-station[data-pos="west"]:has(.pref-faces),
+  .felt-table .player-station[data-pos="east"]:has(.pref-faces) { max-width: min(260px, 26vw); }
+}
+.pref-faces .durak-card { --card-w: var(--fw); --card-h: calc(var(--fw) * var(--card-ratio, 1.5)); flex: none; margin: 0; cursor: default; }
+/* Spezifität nötig: .pref-faces .durak-card { margin: 0 } würde die Überlappung sonst aufheben */
+.pref-faces > .durak-card + .durak-card { margin-left: calc(var(--fw) * -.62); }
+.pref-faces.controlled .durak-card:not(.dimmed) { cursor: pointer; }
+.pref-faces.controlled .durak-card.dimmed { cursor: not-allowed; }
+.pref-extra-group { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.pref-extra-label { font-size: var(--fs-caption); color: #e9ddb8; }
+.pref-extra-cards { --card-w: 30px; --card-h: calc(var(--card-w) * var(--card-ratio, 1.5)); display: flex; }
+.pref-extra-cards .deck-card-back { cursor: default; flex: none; border-width: 1px; box-shadow: 1px 2px 5px rgba(0,0,0,.6); }
+.pref-extra-cards .durak-card, .pref-extra-cards .durak-card-back { cursor: default; }
+/* V otkrytuju: Hand der passenden Person, die die whistende Person selbst spielt – größer und anklickbar */
+.pref-extra-group.controlled .pref-extra-cards { --card-w: 44px; }
+.pref-extra-group.controlled .pref-extra-cards > * + * { margin-left: -22px; }
+.pref-extra-group.controlled .durak-card { cursor: pointer; }
+.pref-extra-group.controlled .durak-card.dimmed { cursor: not-allowed; }
+.pref-extra-cards > * + * { margin-left: -9px; }
+.pref-trick .bura-play-cards .durak-card { cursor: default; }
+.durak-card.pref-new { box-shadow: 0 0 0 2px var(--brass-l), 0 0 8px rgba(227, 198, 124, .8); }
+.pref-summary .scopa-summary-table { margin-bottom: 6px; }
+.pref-summary .pref-sheet { max-height: 52vh; }
+.tile-art.preferans { background: radial-gradient(ellipse at 50% 20%, #2b5a4a 0%, #0f241d 85%); }
+@media (max-width: 700px) { .pref-bid { font-size: var(--fs-footnote); min-height: 24px; } }
+@media (max-height: 500px) {
+  .pref-fit-mid { min-height: calc(var(--card-h) + 48px); }
+  .pref-bids { width: min(100%, 300px); gap: 2px; }
+  .pref-bid { min-height: 19px; font-size: var(--fs-caption); padding: 1px 0; }
+}
+
+/* Pulka-Blatt im Ergebnisdialog (Pulka = Randstreifen, Berg = Trapez, Whists = Außenfelder) */
+.pref-sheet { display: block; width: 100%; height: auto; margin: 0 auto 10px; color: inherit; font-family: inherit; }
+.pref-sheet polygon { stroke: currentColor; stroke-opacity: .55; stroke-width: 1.4; fill: currentColor; fill-opacity: .05; }
+.pref-sheet .pref-sheet-pool { fill-opacity: .12; }
+.pref-sheet .pref-sheet-whist { fill-opacity: .02; }
+.pref-sheet-hub { fill: none; stroke: currentColor; stroke-opacity: .55; stroke-width: 1.4; }
+.pref-sheet text { fill: currentColor; text-anchor: middle; }
+.pref-sheet-txt { font-size: 14px; font-weight: 600; }
+.pref-sheet-val { font-size: 22px; font-weight: 700; }
+.pref-sheet-txt .pref-sheet-val { font-size: 16px; }
+.pref-sheet-cap { font-size: 12px; opacity: .7; }
+.pref-sheet-3 { max-width: 400px; }
+/* Klassisch: Whist, Pulka und Berg liegen in gleich hohen Ringen und teilen sich eine Schriftgröße (Wert fett, Änderung der letzten Hand in Klammern) */
+.pref-sheet-3 .pref-sheet-txt { font-size: 14px; }
+.pref-sheet-3 .pref-sheet-txt .pref-sheet-val { font-size: 18px; font-weight: 800; }      /* Gesamtwert größer und dicker als Rest */
+.pref-sheet-3 .pref-sheet-hubtxt { font-size: 12px; opacity: 1; font-weight: 700; }
+.pref-sheet-dl { font-weight: 500; opacity: .85; }
+.pref-sheet-val .pref-sheet-dl { font-size: .55em; }       /* Blatt „modern“: Wert groß, Klammer kleiner */
+/* Modern, 3 Spieler: Dreieck (größeres Bild, größere Schrift) */
+.pref-sheet-tri .pref-sheet-txt { font-size: 22px; }
+.pref-sheet-tri .pref-sheet-txt .pref-sheet-val { font-size: 26px; }
+.pref-sheet-tri .pref-sheet-val { font-size: 34px; }
+.pref-sheet-tri .pref-sheet-cap { font-size: 19px; }
+/* Klassisch, 4 Spieler: Hochformat 540×600, alle Texte waagerecht */
+.pref-sheet-4c { max-width: 480px; }
+.pref-sheet-4c .pref-sheet-txt { font-size: 14px; }
+.pref-sheet-4c .pref-sheet-txt .pref-sheet-val { font-size: 18px; font-weight: 800; }
+.pref-sheet-frame { fill: none; stroke: currentColor; stroke-opacity: .8; stroke-width: 2; }
+.pref-sheet-x { fill: none; stroke: currentColor; stroke-opacity: .7; stroke-width: 2; }
+.pref-sheet-4c .pref-sheet-hub { fill: none; stroke-width: 2; }
+
+/* Kreis in der Blattmitte: aktueller Punktestand je Spieler (Pulka/Berg gegen Durchschnitt + Whist-Bilanz) */
+.pref-sheet .pref-sheet-hubc { fill: currentColor; fill-opacity: .1; stroke: currentColor; stroke-opacity: .8; stroke-width: 2; }
+.pref-sheet .pref-sheet-hubl { stroke: currentColor; stroke-opacity: .55; stroke-width: 1.4; }
+.pref-sheet .pref-sheet-st { font-size: 17px; font-weight: 700; }
+.pref-sheet .pref-sheet-st.neg { opacity: .85; }
+.pref-sheet-3 .pref-sheet-st { font-size: 14px; font-weight: 800; }
+.pref-sheet-4c .pref-sheet-st { font-size: 14px; font-weight: 800; }
+.pref-sheet-tri .pref-sheet-st { font-size: 19px; }
