@@ -652,7 +652,7 @@ const PreferansUI = {
     const kit = { out: "" };
     const area = (cls, pts, tip) => { kit.out += `<polygon class="${cls}" points="${poly(pts)}"><title>${esc(tip)}</title></polygon>`; };
     const text = (cx, cy, dy, html, deg) =>
-      `<text class="pref-sheet-txt" x="${cx}" y="${cy + dy}" dy=".35em"${deg ? ` transform="rotate(${deg} ${cx} ${cy})"` : ""}>${html}</text>`;
+      `<text class="pref-sheet-txt${kit.tc || ""}" x="${cx}" y="${cy + dy}" dy=".35em"${deg ? ` transform="rotate(${deg} ${cx} ${cy})"` : ""}>${html}</text>`;
     const val = (v, d) => `<tspan class="pref-sheet-val">${v}</tspan>${this.dl(d)}`;
     // stack: mehrzeilig und waagerecht (Seitenstreifen); sonst eine Zeile
     const stackTxt = (x, y, lines) => lines.map((h, i) => text(x, y, (i - (lines.length - 1) / 2) * kit.lh * 2, h, 0)).join("");
@@ -713,7 +713,7 @@ const PreferansUI = {
     const [me, left, top, right] = order;
     const k = this.sheetKit(t, g, 6);
     const a = id => "→\uFE0E " + k.short(id);
-    // Ringkanten: x = 0 / 74 / 130 / 190 und 350 / 410 / 466 / 540; y = 0 / 82.2 / 144.4 / 211.1 und 388.9 / 455.6 / 517.8 / 600
+    // Ringkanten: x = 0 / 74 / 140 und 400 / 466 / 540; y = 0 / 82.2 / 155.6 und 444.4 / 517.8 / 600
     // Außenring oben (Spieler oben): von links nach rechts liegen die Ziele links, unten (gegenüber), rechts
     k.whist(top, left,   [[0, 0], [190, 0], [190, 82.2], [74, 82.2]], 125, 41, a(left));
     k.whist(top, me,     [[190, 0], [350, 0], [350, 82.2], [190, 82.2]], 270, 41, a(me));
@@ -730,21 +730,22 @@ const PreferansUI = {
     k.whist(right, top,  [[540, 0], [466, 82.2], [466, 200], [540, 200]], 503, 138, a(top));
     k.whist(right, left, [[540, 200], [466, 200], [466, 400], [540, 400]], 503, 300, a(left));
     k.whist(right, me,   [[540, 400], [466, 400], [466, 517.8], [540, 600]], 503, 462, a(me));
-    // Pulka-Bänder (seitlich dreizeilig: Name, Pulka, Wert)
-    k.pool(top,   [[74, 82.2], [466, 82.2], [410, 144.4], [130, 144.4]], 270, 113);
-    k.pool(me,    [[74, 517.8], [466, 517.8], [410, 455.6], [130, 455.6]], 270, 487);
-    k.pool(left,  [[74, 82.2], [130, 144.4], [130, 455.6], [74, 517.8]], 102, 300, 0, true);
-    k.pool(right, [[466, 82.2], [410, 144.4], [410, 455.6], [466, 517.8]], 438, 300, 0, true);
-    // Berge (Bänder um den Kreis in der Mitte)
-    k.mount(top,   [[130, 144.4], [410, 144.4], [350, 211.1], [190, 211.1]], 270, 178);
-    k.mount(me,    [[130, 455.6], [410, 455.6], [350, 388.9], [190, 388.9]], 270, 422);
-    k.mount(left,  [[130, 144.4], [190, 211.1], [190, 388.9], [130, 455.6]], 160, 300, 0, true);
-    k.mount(right, [[410, 144.4], [350, 211.1], [350, 388.9], [410, 455.6]], 380, 300, 0, true);
-    // Rahmen, Diagonalkreuz (von Ecke zu Ecke) und Kreis mit dem aktuellen Punktestand je Spieler
+    // Pulka-Bänder (seitlich dreizeilig: Name, Pulka, Wert); größere Schrift als in den Whist-Feldern
+    k.tc = " pref-sheet-big"; k.lh = 10;
+    k.pool(top,   [[74, 82.2], [466, 82.2], [400, 155.6], [140, 155.6]], 270, 119);
+    k.pool(me,    [[74, 517.8], [466, 517.8], [400, 444.4], [140, 444.4]], 270, 481);
+    k.pool(left,  [[74, 82.2], [140, 155.6], [140, 444.4], [74, 517.8]], 107, 300, 0, true);
+    k.pool(right, [[466, 82.2], [400, 155.6], [400, 444.4], [466, 517.8]], 433, 300, 0, true);
+    // Berge: Dreiecke vom Pulka-Band bis zur Mitte (das innere Rechteck entfällt)
+    k.mount(top,   [[140, 155.6], [400, 155.6], [270, 300]], 270, 194);
+    k.mount(me,    [[140, 444.4], [400, 444.4], [270, 300]], 270, 406);
+    k.mount(left,  [[140, 155.6], [270, 300], [140, 444.4]], 172, 300, 0, true);
+    k.mount(right, [[400, 155.6], [270, 300], [400, 444.4]], 368, 300, 0, true);
+    // Rahmen, Diagonalkreuz (von Ecke zu Ecke) und großer Kreis mit dem aktuellen Punktestand je Spieler
     let out = k.out;
-    out += `<rect class="pref-sheet-frame" x="0" y="0" width="540" height="600"/><rect class="pref-sheet-frame" x="74" y="82.2" width="392" height="435.6"/><rect class="pref-sheet-frame" x="130" y="144.4" width="280" height="311.2"/><rect class="pref-sheet-frame" x="190" y="211.1" width="160" height="177.8"/>`;
+    out += `<rect class="pref-sheet-frame" x="0" y="0" width="540" height="600"/><rect class="pref-sheet-frame" x="74" y="82.2" width="392" height="435.6"/><rect class="pref-sheet-frame" x="140" y="155.6" width="260" height="288.8"/>`;
     out += `<path class="pref-sheet-x" d="M0,0 L540,600 M540,0 L0,600"/>`;
-    out += this.hubHtml(t, g, 270, 300, 48, [{ id: top, mid: 270, rt: 28 }, { id: left, mid: 180, rt: 33 }, { id: right, mid: 0, rt: 33 }, { id: me, mid: 90, rt: 28 }]);
+    out += this.hubHtml(t, g, 270, 300, 72, [{ id: top, mid: 270, rt: 42 }, { id: left, mid: 180, rt: 46 }, { id: right, mid: 0, rt: 46 }, { id: me, mid: 90, rt: 42 }]);
     return `<svg class="pref-sheet pref-sheet-4c" viewBox="-4 -4 548 608" role="img" aria-label="${esc(I18n.t("pref.sheet.title"))}">${out}</svg>`;
   },
 

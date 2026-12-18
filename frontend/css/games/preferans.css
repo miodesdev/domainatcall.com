@@ -128,5 +128,7 @@
 .pref-sheet .pref-sheet-st { font-size: 17px; font-weight: 700; }
 .pref-sheet .pref-sheet-st.neg { opacity: .85; }
 .pref-sheet-3 .pref-sheet-st { font-size: 14px; font-weight: 800; }
-.pref-sheet-4c .pref-sheet-st { font-size: 14px; font-weight: 800; }
+.pref-sheet-4c .pref-sheet-st { font-size: 20px; font-weight: 800; }
+.pref-sheet-4c .pref-sheet-big { font-size: 16px; }
+.pref-sheet-4c .pref-sheet-big .pref-sheet-val { font-size: 22px; font-weight: 800; }
 .pref-sheet-tri .pref-sheet-st { font-size: 19px; }
